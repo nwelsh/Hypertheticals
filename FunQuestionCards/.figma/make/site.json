@@ -1,0 +1,10 @@
+{
+  "description": "Create bright, playful question cards with custom text, sized larger than standard playing cards for fun conversations and activities.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
