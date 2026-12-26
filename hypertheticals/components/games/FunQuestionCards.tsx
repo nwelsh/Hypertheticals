@@ -99,7 +99,7 @@ function defaultShape(color: number): Shape {
 }
 const initialCards: Card[] = hypertheticals.map((item, index) => ({
   id: item.id,
-  title: `QUESTION ${String(index + 1).padStart(2, "0")}`,
+  title: item.title,
   text: item.question,
   color: index % colors.length,
   shape: defaultShape(index % colors.length),
@@ -175,7 +175,15 @@ const outlineButton =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-[#FFFDF6] px-3.5 py-2 text-sm font-extrabold transition hover:bg-[#EEE5FF] disabled:cursor-not-allowed disabled:opacity-60";
 const questionLimit = 1000;
 
-function QuestionCard({ card, onEdit }: { card: Card; onEdit: () => void }) {
+function QuestionCard({
+  card,
+  onEdit,
+  onView,
+}: {
+  card: Card;
+  onEdit: () => void;
+  onView: () => void;
+}) {
   const color = colors[card.color];
   const originalText = initialCards.some(
     (original) => original.id === card.id && original.text === card.text,
@@ -207,6 +215,7 @@ function QuestionCard({ card, onEdit }: { card: Card; onEdit: () => void }) {
   return (
     <article
       style={{ backgroundColor: color.fill }}
+      onClick={onView}
       className={`relative isolate flex aspect-[3/4] min-h-min min-w-0 flex-col overflow-hidden rounded-[18px] border-2 border-ink p-4 shadow-[4px_4px_0_var(--color-ink)] sm:p-5 print:h-[4in] print:min-h-0 print:w-[3in] print:break-inside-avoid print:shadow-none ${isExtraLong ? "print:p-3" : ""}`}
     >
       <CardArt
@@ -222,7 +231,7 @@ function QuestionCard({ card, onEdit }: { card: Card; onEdit: () => void }) {
         </span>
       </div>
       <p
-        className={`${card.id === 4 ? "z-0" : "relative"} w-full wrap-anywhere font-display font-medium tracking-[-.038em] ${spacing} ${textSize} ${printSize} ${isExtraLong && !isLongest ? "print:leading-[1.08]" : ""}`}
+        className={`relative z-10 w-full min-h-0 wrap-anywhere font-display font-medium tracking-[-.038em] ${spacing} ${textSize} ${printSize} ${isExtraLong && !isLongest ? "print:leading-[1.08]" : ""}`}
       >
         {card.text}
       </p>
@@ -419,6 +428,22 @@ export default function App() {
     Math.max(...initialCards.map((card) => card.id), 0) + 1,
   );
 
+  const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
+
+  const activeCard = activeCardIndex === null ? null : cards[activeCardIndex];
+
+  function showNextCard() {
+    setActiveCardIndex((current) =>
+      current === null ? 0 : Math.min(current + 1, cards.length - 1),
+    );
+  }
+
+  function showPreviousCard() {
+    setActiveCardIndex((current) =>
+      current === null ? 0 : Math.max(current - 1, 0),
+    );
+  }
+
   function shuffle() {
     if (cards.length < 2) return;
     const reordered = [...cards];
@@ -436,29 +461,6 @@ export default function App() {
 
   return (
     <>
-      <header className="border-b-2 border-ink bg-[#FFFDF6] print:hidden">
-        <div className="mx-auto flex min-h-[76px] max-w-[1232px] items-center justify-between gap-3 px-5 sm:px-8">
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="grid size-10 -rotate-6 place-items-center rounded-[10px] border-2 border-ink bg-[#C9B6FF] font-display text-[28px] leading-none font-bold shadow-[2px_2px_0_var(--color-ink)]"
-            >
-              ?
-            </span>
-            <span className="font-display text-[23px] font-bold tracking-[-.05em]">
-              What If?
-            </span>
-          </div>
-          <button
-            type="button"
-            disabled={!cards.length}
-            onClick={() => window.print()}
-            className={outlineButton}
-          >
-            <Icon name="print" size={17} /> Print deck
-          </button>
-        </div>
-      </header>
       <main className="mx-auto max-w-[1232px] px-5 pt-8 pb-12 sm:px-8 sm:pt-10 print:max-w-none print:p-0">
         <section aria-labelledby="deck-heading" className="mt-11 print:mt-0">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3 print:hidden">
@@ -468,15 +470,13 @@ export default function App() {
                   id="deck-heading"
                   className="font-display text-[36px] leading-none font-bold tracking-[-.065em]"
                 >
-                  Your deck
+                  HYPERTHETICALS
                 </h2>
                 <span className="rounded-full border border-ink bg-[#EEE5FF] px-2.5 py-1 font-mono text-xs font-bold">
-                  {cards.length} {cards.length === 1 ? "card" : "cards"}
+                  {cards.length} VERY IMPORTANT{" "}
+                  {cards.length === 1 ? "QUESTION" : "QUESTIONS"}
                 </span>
               </div>
-              <p className="mt-2 text-sm font-medium text-[#584D63]">
-                Pick a card and see where the conversation goes.
-              </p>
             </div>
             <button
               type="button"
@@ -487,10 +487,11 @@ export default function App() {
               <Icon name="shuffle" size={17} /> Shuffle
             </button>
           </div>
-          <div className="grid gap-5 min-[530px]:grid-cols-2 min-[820px]:grid-cols-3 min-[1100px]:grid-cols-4 print:grid-cols-[repeat(2,3in)] print:justify-center print:gap-[0.2in]">
-            {cards.map((card) => (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {cards.map((card, index) => (
               <QuestionCard
                 key={card.id}
+                onView={() => setActiveCardIndex(index)}
                 card={card}
                 onEdit={() => setEditor(card)}
               />
@@ -511,9 +512,6 @@ export default function App() {
               </span>
             </button>
           </div>
-          <p className="mt-7 text-sm text-[#584D63] print:hidden">
-            Cards print at 3 × 4 in. Edits last until you reload this page.
-          </p>
         </section>
         <p role="status" className="sr-only">
           {announcement}
@@ -554,6 +552,74 @@ export default function App() {
             setEditor(null);
           }}
         />
+      )}
+      <header className="border-b-2 border-ink bg-[#FFFDF6] print:hidden">
+        <div className="mx-auto flex min-h-[76px] max-w-[1232px] items-center justify-between gap-3 px-5 sm:px-8">
+          <div className="flex items-center gap-3"></div>
+          <button
+            type="button"
+            disabled={!cards.length}
+            onClick={() => window.print()}
+            className={outlineButton}
+          >
+            <Icon name="print" size={17} /> Print deck
+          </button>
+        </div>
+      </header>
+      {activeCard && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setActiveCardIndex(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="active-card-title"
+            className="relative w-full max-w-2xl rounded-2xl border-2 border-ink bg-white p-6 shadow-xl sm:p-10"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              onClick={() => setActiveCardIndex(null)}
+              className="absolute right-5 top-5 text-2xl"
+              aria-label="Close"
+            >
+              ×
+            </button>
+
+            <p className="mb-4 text-xs font-bold uppercase tracking-widest">
+              {activeCardIndex! + 1} of {cards.length}
+            </p>
+
+            <h2
+              id="active-card-title"
+              className="mb-6 font-display text-sm font-bold uppercase tracking-widest"
+            >
+              {activeCard.title}
+            </h2>
+
+            <p className="max-h-[55vh] overflow-y-auto whitespace-pre-wrap font-display text-xl font-medium leading-relaxed sm:text-2xl">
+              {activeCard.text}
+            </p>
+
+            <div className="mt-8 flex items-center justify-between gap-4">
+              <button
+                onClick={showPreviousCard}
+                disabled={activeCardIndex === 0}
+                className="rounded-lg border-2 border-ink px-5 py-3 font-bold disabled:opacity-30"
+              >
+                Previous
+              </button>
+
+              <button
+                onClick={showNextCard}
+                disabled={activeCardIndex === cards.length - 1}
+                className="rounded-lg bg-ink px-5 py-3 font-bold text-white disabled:opacity-30"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );
