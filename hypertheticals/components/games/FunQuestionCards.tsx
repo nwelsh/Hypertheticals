@@ -3,6 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { hypertheticals } from "@/data/hypertheticals";
 
+/**
+ * TODO:
+ *
+ * 3. add backend
+ * 4. edit card content
+ * 5. fix print view, not so many colors
+ * 5. print out cards and QR code
+ *
+ *
+ */
+
 const colors = [
   { name: "Lavender", fill: "#C9B6FF", art: "#9169EF" },
   { name: "Lime", fill: "#DDF477", art: "#A1C626" },
@@ -178,11 +189,11 @@ const questionLimit = 1000;
 function QuestionCard({
   card,
   onEdit,
-  onView,
+  lowInk,
 }: {
   card: Card;
   onEdit: () => void;
-  onView: () => void;
+  lowInk: boolean;
 }) {
   const color = colors[card.color];
   const originalText = initialCards.some(
@@ -191,15 +202,15 @@ function QuestionCard({
   const isExtraLong = card.text.length > 500;
   const isLongest = card.text.length > 700;
   const textSize = isExtraLong
-    ? "text-sm"
+    ? "text-[16px]"
     : card.text.length > 400
-      ? "text-[15px]"
+      ? "text-[16px]"
       : card.text.length > 300
-        ? "text-base"
+        ? "text-[24px]"
         : originalText && card.id === 3
           ? "text-[23px]"
           : card.text.length > 240
-            ? "text-[19px]"
+            ? "text-[22px]"
             : "text-[23px]";
   const spacing = isLongest
     ? "leading-[1.08] print:w-[125%] print:origin-left print:scale-x-[0.8] print:leading-none"
@@ -214,9 +225,15 @@ function QuestionCard({
   const titleSpacing = card.id === 4 ? "pb-2" : "pb-3";
   return (
     <article
-      style={{ backgroundColor: color.fill }}
-      onClick={onView}
-      className={`relative isolate flex aspect-[3/4] min-h-min min-w-0 flex-col overflow-hidden rounded-[18px] border-2 border-ink p-4 shadow-[4px_4px_0_var(--color-ink)] sm:p-5 print:h-[4in] print:min-h-0 print:w-[3in] print:break-inside-avoid print:shadow-none ${isExtraLong ? "print:p-3" : ""}`}
+      style={
+        {
+          backgroundColor: color.fill,
+          "--print-accent": color.art,
+        } as React.CSSProperties
+      }
+      className={`relative isolate flex aspect-[3/4] min-h-min min-w-0 flex-col overflow-hidden rounded-[18px] border-2 border-ink p-4 shadow-[4px_4px_0_var(--color-ink)] sm:p-5 print:h-[4in] print:min-h-0 print:w-[3in] print:break-inside-avoid print:shadow-none ${
+        lowInk ? "print:!bg-white print:border-[var(--print-accent)]" : ""
+      } ${isExtraLong ? "print:p-3" : ""}`}
     >
       <CardArt
         shape={card.shape ?? defaultShape(card.color)}
@@ -264,6 +281,7 @@ function CardEditor({
   const [title, setTitle] = useState(card?.title ?? "");
   const [text, setText] = useState(card?.text ?? "");
   const [color, setColor] = useState(card?.color ?? nextColor);
+
   const [shape, setShape] = useState(
     card?.shape ?? defaultShape(card?.color ?? nextColor),
   );
@@ -424,6 +442,9 @@ export default function App() {
   const [cards, setCards] = useState(initialCards);
   const [editor, setEditor] = useState<Card | "new" | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [mode, setMode] = useState<"edit" | "shuffle">("edit");
+  const [lowInk, setLowInk] = useState(false);
+
   const nextId = useRef(
     Math.max(...initialCards.map((card) => card.id), 0) + 1,
   );
@@ -431,7 +452,6 @@ export default function App() {
   const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
 
   const activeCard = activeCardIndex === null ? null : cards[activeCardIndex];
-
   function showNextCard() {
     setActiveCardIndex((current) =>
       current === null ? 0 : Math.min(current + 1, cards.length - 1),
@@ -442,6 +462,17 @@ export default function App() {
     setActiveCardIndex((current) =>
       current === null ? 0 : Math.max(current - 1, 0),
     );
+  }
+
+  function enterShuffleMode() {
+    if (!cards.length) return;
+    setActiveCardIndex(0);
+    setMode("shuffle");
+  }
+
+  function enterEditMode() {
+    setActiveCardIndex(null);
+    setMode("edit");
   }
 
   function shuffle() {
@@ -457,6 +488,7 @@ export default function App() {
     setAnnouncement((previous) =>
       previous === "Deck shuffled." ? "Deck shuffled again." : "Deck shuffled.",
     );
+    setActiveCardIndex(0);
   }
 
   return (
@@ -472,46 +504,60 @@ export default function App() {
                 >
                   HYPERTHETICALS
                 </h2>
-                <span className="rounded-full border border-ink bg-[#EEE5FF] px-2.5 py-1 font-mono text-xs font-bold">
-                  {cards.length} VERY IMPORTANT{" "}
-                  {cards.length === 1 ? "QUESTION" : "QUESTIONS"}
-                </span>
+              </div>
+              <div className="inline-flex rounded-xl border-2 border-ink bg-[#FFFDF6] p-1 shadow-[3px_3px_0_var(--color-ink)] mt-4">
+                <button
+                  type="button"
+                  onClick={enterEditMode}
+                  aria-pressed={mode === "edit"}
+                  className={`rounded-lg px-4 py-2 text-sm font-extrabold transition ${
+                    mode === "edit"
+                      ? "bg-[#DDF477] shadow-sm"
+                      : "hover:bg-[#EEE5FF]"
+                  }`}
+                >
+                  EDIT
+                </button>
+
+                <button
+                  type="button"
+                  onClick={enterShuffleMode}
+                  aria-pressed={mode === "shuffle"}
+                  className={`rounded-lg px-4 py-2 text-sm font-extrabold transition ${
+                    mode === "shuffle"
+                      ? "bg-[#DDF477] shadow-sm"
+                      : "hover:bg-[#EEE5FF]"
+                  }`}
+                >
+                  VIEW
+                </button>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={shuffle}
-              disabled={cards.length < 2}
-              className={outlineButton}
-            >
-              <Icon name="shuffle" size={17} /> Shuffle
-            </button>
           </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {cards.map((card, index) => (
-              <QuestionCard
-                key={card.id}
-                onView={() => setActiveCardIndex(index)}
-                card={card}
-                onEdit={() => setEditor(card)}
-              />
-            ))}
-            <button
-              type="button"
-              onClick={() => setEditor("new")}
-              className="group flex aspect-[3/4] w-full min-w-0 flex-col items-center justify-center rounded-[18px] border-2 border-dashed border-[#857493] bg-[#F8F1EC] px-4 py-6 text-center transition hover:border-ink hover:bg-[#EEE5FF] print:hidden"
-            >
-              <span className="mb-4 grid size-14 place-items-center rounded-full border-2 border-ink bg-[#DDF477] shadow-[3px_3px_0_var(--color-ink)] transition group-hover:-translate-y-1">
-                <Icon name="plus" size={26} />
-              </span>
-              <span className="font-display text-[23px] font-medium tracking-tight">
-                Add a card
-              </span>
-              <span className="mt-1 text-sm font-medium text-[#584D63]">
-                What are you wondering?
-              </span>
-            </button>
-          </div>
+          {mode === "edit" && (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {cards.map((card, index) => (
+                <QuestionCard
+                  key={card.id}
+                  card={card}
+                  onEdit={() => setEditor(card)}
+                  lowInk={lowInk}
+                />
+              ))}
+              <button
+                type="button"
+                onClick={() => setEditor("new")}
+                className="group flex aspect-[3/4] w-full min-w-0 flex-col items-center justify-center rounded-[18px] border-2 border-dashed border-[#857493] bg-[#F8F1EC] px-4 py-6 text-center transition hover:border-ink hover:bg-[#EEE5FF] print:hidden"
+              >
+                <span className="mb-4 grid size-14 place-items-center rounded-full border-2 border-ink bg-[#DDF477] shadow-[3px_3px_0_var(--color-ink)] transition group-hover:-translate-y-1">
+                  <Icon name="plus" size={26} />
+                </span>
+                <span className="font-display text-[23px] font-medium tracking-tight">
+                  ADD YOUR OWN
+                </span>
+              </button>
+            </div>
+          )}
         </section>
         <p role="status" className="sr-only">
           {announcement}
@@ -553,9 +599,18 @@ export default function App() {
           }}
         />
       )}
-      <header className="border-b-2 border-ink bg-[#FFFDF6] print:hidden">
-        <div className="mx-auto flex min-h-[76px] max-w-[1232px] items-center justify-between gap-3 px-5 sm:px-8">
-          <div className="flex items-center gap-3"></div>
+      <header className="flex items-end border-b-2 border-ink bg-[#FFFDF6] print:hidden pb-4 pl-16">
+        <div className="flex items-center gap-4">
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-bold">
+            <input
+              type="checkbox"
+              checked={lowInk}
+              onChange={(event) => setLowInk(event.target.checked)}
+              className="size-4 accent-[#9169EF]"
+            />
+            Less ink
+          </label>
+
           <button
             type="button"
             disabled={!cards.length}
@@ -569,30 +624,33 @@ export default function App() {
       {activeCard && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setActiveCardIndex(null)}
+          onClick={enterEditMode}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="active-card-title"
-            className="relative w-full max-w-2xl rounded-2xl border-2 border-ink bg-white p-6 shadow-xl sm:p-10"
+            style={{
+              backgroundColor: colors[activeCard.color].fill,
+            }}
+            className="relative w-full max-w-2xl rounded-2xl border-2 border-ink p-6 shadow-xl sm:p-10"
             onClick={(event) => event.stopPropagation()}
           >
             <button
-              onClick={() => setActiveCardIndex(null)}
+              onClick={enterEditMode}
               className="absolute right-5 top-5 text-2xl"
               aria-label="Close"
             >
               ×
             </button>
 
-            <p className="mb-4 text-xs font-bold uppercase tracking-widest">
+            <p className="mb-1 text-xs font-bold uppercase tracking-widest mt-2">
               {activeCardIndex! + 1} of {cards.length}
             </p>
 
             <h2
               id="active-card-title"
-              className="mb-6 font-display text-sm font-bold uppercase tracking-widest"
+              className="mb-6 font-display text-md font-bold uppercase tracking-widest"
             >
               {activeCard.title}
             </h2>
