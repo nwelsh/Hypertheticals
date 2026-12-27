@@ -547,6 +547,7 @@ export default function App() {
     setAnnouncement((previous) =>
       previous === "Deck shuffled." ? "Deck shuffled again." : "Deck shuffled.",
     );
+    setMode("shuffle");
     setActiveCardIndex(0);
   }
 
