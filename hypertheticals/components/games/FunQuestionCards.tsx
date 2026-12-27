@@ -3,15 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 
-/**
- * TODO:
- *
- * 4. edit card content
- * 5. print out cards and QR code
- * shuffle
- *
- */
-
 const colors = [
   {
     name: "Lavender",
@@ -293,7 +284,6 @@ function QuestionCard({
           "--card-art": color.art,
           "--card-dark-fill": color.darkFill,
           "--card-dark-art": color.darkArt,
-          
         } as React.CSSProperties
       }
       className={`relative isolate flex aspect-[3/4] min-h-min min-w-0 flex-col overflow-hidden rounded-[18px] border-2 border-ink border-ink dark:border-white p-4 shadow-[4px_4px_0_var(--color-ink)] sm:p-5 print:h-[4in] print:min-h-0 print:w-[3in] print:break-inside-avoid print:shadow-none bg-[var(--card-fill)] dark:bg-[var(--card-dark-fill)]
@@ -604,31 +594,56 @@ export default function App() {
                   HYPERTHETICALS
                 </h2>
               </div>
-              <div className="inline-flex rounded-xl border-2 border-ink border-ink dark:border-white bg-[#FFFDF6] p-1 shadow-[3px_3px_0_var(--color-ink)] mt-4">
-                <button
-                  type="button"
-                  onClick={enterEditMode}
-                  aria-pressed={mode === "edit"}
-                  className={`rounded-lg px-4 py-2 text-sm font-extrabold transition ${
-                    mode === "edit"
-                      ? "bg-[#DDF477] shadow-sm"
-                      : "hover:bg-[#EEE5FF]"
-                  }`}
-                >
-                  EDIT
-                </button>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "flex-end",
+                  alignContent: "flex-start",
+                  flexDirection: "row",
+                  justifyContent: "center",
+                  gap: "12px",
+                  paddingTop: "8px",
+                }}
+                className="text-sm font-bold tracking-[.13em]"
+              >
+                <div className="inline-flex rounded-xl border-2 border-ink border-ink dark:border-white bg-[#FFFDF6] p-1 shadow-[3px_3px_0_var(--color-ink)] ">
+                  <button
+                    type="button"
+                    onClick={enterEditMode}
+                    aria-pressed={mode === "edit"}
+                    className={`rounded-lg px-4 py-2 text-sm font-extrabold transition ${
+                      mode === "edit"
+                        ? "bg-[#DDF477] shadow-sm"
+                        : "hover:bg-[#EEE5FF]"
+                    }`}
+                  >
+                    EDIT
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={enterShuffleMode}
+                    aria-pressed={mode === "shuffle"}
+                    className={`rounded-lg px-4 py-2 text-sm font-extrabold transition ${
+                      mode === "shuffle"
+                        ? "bg-[#DDF477] shadow-sm"
+                        : "hover:bg-[#EEE5FF]"
+                    }`}
+                  >
+                    VIEW
+                  </button>
+                </div>
 
                 <button
                   type="button"
-                  onClick={enterShuffleMode}
-                  aria-pressed={mode === "shuffle"}
-                  className={`rounded-lg px-4 py-2 text-sm font-extrabold transition ${
-                    mode === "shuffle"
-                      ? "bg-[#DDF477] shadow-sm"
-                      : "hover:bg-[#EEE5FF]"
-                  }`}
+                  onClick={shuffle}
+                  disabled={cards.length < 2}
+                  className={[
+                    outlineButton,
+                    " border-2 border-ink dark:border-white shadow-[3px_3px_0_var(--color-ink)] text-md rounded-lg px-4 py-3 font-extrabold transition hover:bg-[#EEE5FF] disabled:cursor-not-allowed disabled:opacity-60",
+                  ].join(" ")}
                 >
-                  VIEW
+                  <Icon name="shuffle" size={17} /> SHUFFLE
                 </button>
               </div>
             </div>
