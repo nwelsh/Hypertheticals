@@ -13,18 +13,90 @@ import { supabase } from "@/lib/supabase";
  */
 
 const colors = [
-  { name: "Lavender", fill: "#C9B6FF", art: "#9169EF" },
-  { name: "Lime", fill: "#DDF477", art: "#A1C626" },
-  { name: "Pink", fill: "#FFAED3", art: "#EB67A4" },
-  { name: "Orange", fill: "#FFAE79", art: "#F47D43" },
-  { name: "Blue", fill: "#A8D8FF", art: "#61ACEA" },
-  { name: "Yellow", fill: "#FFE37D", art: "#EDB633" },
-  { name: "Mint", fill: "#8CE9BF", art: "#43BA91" },
-  { name: "Coral", fill: "#FF9A93", art: "#E95B65" },
-  { name: "Turquoise", fill: "#79E4E0", art: "#34B9B8" },
-  { name: "Periwinkle", fill: "#A9B6FF", art: "#7184EA" },
-  { name: "Fuchsia", fill: "#F3A2F5", art: "#D86BD8" },
-  { name: "Peach", fill: "#FFD2AA", art: "#EF9F68" },
+  {
+    name: "Lavender",
+    fill: "#C9B6FF",
+    art: "#9169EF",
+    darkFill: "#514477",
+    darkArt: "#C9B6FF",
+  },
+  {
+    name: "Lime",
+    fill: "#DDF477",
+    art: "#A1C626",
+    darkFill: "#48572D",
+    darkArt: "#DDF477",
+  },
+  {
+    name: "Pink",
+    fill: "#FFAED3",
+    art: "#EB67A4",
+    darkFill: "#694052",
+    darkArt: "#FFAED3",
+  },
+  {
+    name: "Orange",
+    fill: "#FFAE79",
+    art: "#F47D43",
+    darkFill: "#704832",
+    darkArt: "#FFAE79",
+  },
+  {
+    name: "Blue",
+    fill: "#A8D8FF",
+    art: "#61ACEA",
+    darkFill: "#354F6B",
+    darkArt: "#A8D8FF",
+  },
+  {
+    name: "Yellow",
+    fill: "#FFE37D",
+    art: "#EDB633",
+    darkFill: "#68572D",
+    darkArt: "#FFE37D",
+  },
+  {
+    name: "Mint",
+    fill: "#8CE9BF",
+    art: "#43BA91",
+    darkFill: "#345B4B",
+    darkArt: "#8CE9BF",
+  },
+  {
+    name: "Coral",
+    fill: "#FF9A93",
+    art: "#E95B65",
+    darkFill: "#704348",
+    darkArt: "#FF9A93",
+  },
+  {
+    name: "Turquoise",
+    fill: "#79E4E0",
+    art: "#34B9B8",
+    darkFill: "#315B5C",
+    darkArt: "#79E4E0",
+  },
+  {
+    name: "Periwinkle",
+    fill: "#A9B6FF",
+    art: "#7184EA",
+    darkFill: "#424D79",
+    darkArt: "#A9B6FF",
+  },
+  {
+    name: "Fuchsia",
+    fill: "#F3A2F5",
+    art: "#D86BD8",
+    darkFill: "#68416A",
+    darkArt: "#F3A2F5",
+  },
+  {
+    name: "Peach",
+    fill: "#FFD2AA",
+    art: "#EF9F68",
+    darkFill: "#70513D",
+    darkArt: "#FFD2AA",
+  },
 ];
 
 const shapes = [
@@ -217,17 +289,22 @@ function QuestionCard({
     <article
       style={
         {
-          backgroundColor: color.fill,
-          "--print-accent": color.art,
+          "--card-fill": color.fill,
+          "--card-art": color.art,
+          "--card-dark-fill": color.darkFill,
+          "--card-dark-art": color.darkArt,
+          backgroundColor: "var(--card-fill)",
         } as React.CSSProperties
       }
-      className={`relative isolate flex aspect-[3/4] min-h-min min-w-0 flex-col overflow-hidden rounded-[18px] border-2 border-ink p-4 shadow-[4px_4px_0_var(--color-ink)] sm:p-5 print:h-[4in] print:min-h-0 print:w-[3in] print:break-inside-avoid print:shadow-none ${
+      className={`relative isolate flex aspect-[3/4] min-h-min min-w-0 flex-col overflow-hidden rounded-[18px] border-2 border-ink p-4 shadow-[4px_4px_0_var(--color-ink)] sm:p-5 print:h-[4in] print:min-h-0 print:w-[3in] print:break-inside-avoid print:shadow-none dark:[--card-fill:var(--card-dark-fill)]
+dark:[--card-art:var(--card-dark-art)]
+dark:text-[#FFFDF6]${
         lowInk ? "print:!bg-white print:border-[var(--print-accent)]" : ""
       } ${isExtraLong ? "print:p-3" : ""}`}
     >
       <CardArt
         shape={card.shape ?? defaultShape(card.color)}
-        fill={color.art}
+        fill="var(--card-art)"
         className="pointer-events-none absolute -right-6 -bottom-6 h-36 w-36"
       />
       <div
@@ -699,10 +776,15 @@ export default function App() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="active-card-title"
-            style={{
-              backgroundColor: colors[activeCard.color].fill,
-            }}
-            className="relative w-full max-w-2xl rounded-2xl border-2 border-ink p-6 shadow-xl sm:p-10"
+            style={
+              {
+                "--card-fill": colors[activeCard.color].fill,
+                "--card-dark-fill": colors[activeCard.color].darkFill,
+                backgroundColor: "var(--card-fill)",
+              } as React.CSSProperties
+            }
+            className="relative w-full max-w-2xl rounded-2xl border-2 border-ink p-6 shadow-xl sm:p-10 dark:[--card-fill:var(--card-dark-fill)]
+dark:text-[#FFFDF6]"
             onClick={(event) => event.stopPropagation()}
           >
             <button
