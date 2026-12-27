@@ -1,5 +1,8 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Deployment link
+https://hypertheticals-pu64.vercel.app/fun-question-cards 
+
 ## Getting Started
 
 First, run the development server:
