@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { hypertheticals } from "@/data/hypertheticals";
+import { supabase } from "@/lib/supabase";
 
 /**
  * TODO:
@@ -103,18 +103,12 @@ type Card = {
   text: string;
   color: number;
   shape?: Shape;
+  is_seed?: boolean;
 };
 
 function defaultShape(color: number): Shape {
   return shapes[color % 3].id;
 }
-const initialCards: Card[] = hypertheticals.map((item, index) => ({
-  id: item.id,
-  title: item.title,
-  text: item.question,
-  color: index % colors.length,
-  shape: defaultShape(index % colors.length),
-}));
 
 function Icon({
   name,
@@ -196,9 +190,7 @@ function QuestionCard({
   lowInk: boolean;
 }) {
   const color = colors[card.color];
-  const originalText = initialCards.some(
-    (original) => original.id === card.id && original.text === card.text,
-  );
+  const originalText = card.is_seed === true;
   const isExtraLong = card.text.length > 500;
   const isLongest = card.text.length > 700;
   const textSize = isExtraLong
@@ -273,7 +265,12 @@ function CardEditor({
   card: Card | null;
   nextColor: number;
   onClose: () => void;
-  onSave: (title: string, text: string, color: number, shape: Shape) => void;
+  onSave: (
+    title: string,
+    text: string,
+    color: number,
+    shape: Shape,
+  ) => void | Promise<void>;
   onDelete: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -413,7 +410,7 @@ function CardEditor({
           </div>
         </fieldset>
         <div className="flex flex-wrap justify-end gap-3 pt-2">
-          {card && (
+          {/* {card && (
             <button
               type="button"
               onClick={onDelete}
@@ -421,7 +418,7 @@ function CardEditor({
             >
               Delete card
             </button>
-          )}
+          )} */}
           <button type="button" onClick={onClose} className={outlineButton}>
             Cancel
           </button>
@@ -439,15 +436,12 @@ function CardEditor({
 }
 
 export default function App() {
-  const [cards, setCards] = useState(initialCards);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [editor, setEditor] = useState<Card | "new" | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [mode, setMode] = useState<"edit" | "shuffle">("edit");
   const [lowInk, setLowInk] = useState(false);
-
-  const nextId = useRef(
-    Math.max(...initialCards.map((card) => card.id), 0) + 1,
-  );
 
   const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
 
@@ -490,6 +484,36 @@ export default function App() {
     );
     setActiveCardIndex(0);
   }
+
+  useEffect(() => {
+    async function loadCards() {
+      const { data, error } = await supabase
+        .from("cards")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (error) {
+        console.error("Error loading cards:", error);
+        setAnnouncement("Could not load cards. Please refresh.");
+        setIsLoading(false);
+        return;
+      }
+
+      const loadedCards: Card[] = data.map((row) => ({
+        id: Number(row.id),
+        title: row.title,
+        text: row.text,
+        color: row.color,
+        shape: (row.shape as Shape | null) ?? defaultShape(row.color),
+        is_seed: row.is_seed,
+      }));
+
+      setCards(loadedCards);
+      setIsLoading(false);
+    }
+
+    loadCards();
+  }, []);
 
   return (
     <>
@@ -534,7 +558,9 @@ export default function App() {
               </div>
             </div>
           </div>
-          {mode === "edit" && (
+          {isLoading ? (
+            <p className="py-12 text-center font-bold">Loading cards...</p>
+          ) : mode === "edit" ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {cards.map((card, index) => (
                 <QuestionCard
@@ -557,7 +583,7 @@ export default function App() {
                 </span>
               </button>
             </div>
-          )}
+          ) : null}
         </section>
         <p role="status" className="sr-only">
           {announcement}
@@ -568,24 +594,69 @@ export default function App() {
           card={editor === "new" ? null : editor}
           nextColor={cards.length % colors.length}
           onClose={() => setEditor(null)}
-          onSave={(title, text, color, shape) => {
+          onSave={async (title, text, color, shape) => {
             if (editor === "new") {
-              const id = nextId.current++;
-              setCards((previous) => [
-                ...previous,
-                { id, title, text, color, shape },
-              ]);
+              const { data, error } = await supabase
+                .from("cards")
+                .insert({
+                  title,
+                  text,
+                  color,
+                  shape,
+                  is_seed: false,
+                })
+                .select()
+                .single();
+
+              if (error) {
+                console.error("Error adding card:", error);
+                setAnnouncement("Could not add card. Please try again.");
+                return;
+              }
+
+              const newCard: Card = {
+                id: Number(data.id),
+                title: data.title,
+                text: data.text,
+                color: data.color,
+                shape: (data.shape as Shape | null) ?? defaultShape(data.color),
+                is_seed: data.is_seed,
+              };
+
+              setCards((previous) => [...previous, newCard]);
               setAnnouncement("New card added.");
             } else {
+              const { data, error } = await supabase
+                .from("cards")
+                .update({ title, text, color, shape })
+                .eq("id", editor.id)
+                .select()
+                .single();
+
+              if (error) {
+                console.error("Error updating card:", error);
+                setAnnouncement("Could not update card. Please try again.");
+                return;
+              }
+
+              const updatedCard: Card = {
+                id: Number(data.id),
+                title: data.title,
+                text: data.text,
+                color: data.color,
+                shape: (data.shape as Shape | null) ?? defaultShape(data.color),
+                is_seed: data.is_seed,
+              };
+
               setCards((previous) =>
                 previous.map((card) =>
-                  card.id === editor.id
-                    ? { ...card, title, text, color, shape }
-                    : card,
+                  card.id === updatedCard.id ? updatedCard : card,
                 ),
               );
+
               setAnnouncement("Card updated.");
             }
+
             setEditor(null);
           }}
           onDelete={() => {
