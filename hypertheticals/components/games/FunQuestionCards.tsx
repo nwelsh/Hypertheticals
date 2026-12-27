@@ -6,11 +6,9 @@ import { supabase } from "@/lib/supabase";
 /**
  * TODO:
  *
- * 3. add backend
  * 4. edit card content
- * 5. fix print view, not so many colors
  * 5. print out cards and QR code
- *
+ * shuffle
  *
  */
 
