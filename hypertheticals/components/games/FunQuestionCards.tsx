@@ -24,7 +24,7 @@ const colors = [
     name: "Lime",
     fill: "#DDF477",
     art: "#A1C626",
-    darkFill: "#48572D",
+    darkFill: "#2d5733",
     darkArt: "#DDF477",
   },
   {
@@ -245,9 +245,9 @@ function CardArt({
 }
 
 const solidButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-[#DDF477] px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_var(--color-ink)] transition hover:-translate-y-0.5 hover:bg-[#e8fa9b] active:translate-y-0.5 active:shadow-none";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-ink border-ink dark:border-white bg-[#DDF477] px-4 py-2.5 text-sm font-extrabold shadow-[3px_3px_0_var(--color-ink)] transition hover:-translate-y-0.5 hover:bg-[#e8fa9b] active:translate-y-0.5 active:shadow-none";
 const outlineButton =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-[#FFFDF6] px-3.5 py-2 text-sm font-extrabold transition hover:bg-[#EEE5FF] disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-ink border-ink dark:border-white bg-[#FFFDF6] px-3.5 py-2 text-sm font-extrabold transition hover:bg-[#EEE5FF] disabled:cursor-not-allowed disabled:opacity-60";
 const questionLimit = 1000;
 
 function QuestionCard({
@@ -293,10 +293,10 @@ function QuestionCard({
           "--card-art": color.art,
           "--card-dark-fill": color.darkFill,
           "--card-dark-art": color.darkArt,
-          backgroundColor: "var(--card-fill)",
+          
         } as React.CSSProperties
       }
-      className={`relative isolate flex aspect-[3/4] min-h-min min-w-0 flex-col overflow-hidden rounded-[18px] border-2 border-ink p-4 shadow-[4px_4px_0_var(--color-ink)] sm:p-5 print:h-[4in] print:min-h-0 print:w-[3in] print:break-inside-avoid print:shadow-none dark:[--card-fill:var(--card-dark-fill)]
+      className={`relative isolate flex aspect-[3/4] min-h-min min-w-0 flex-col overflow-hidden rounded-[18px] border-2 border-ink border-ink dark:border-white p-4 shadow-[4px_4px_0_var(--color-ink)] sm:p-5 print:h-[4in] print:min-h-0 print:w-[3in] print:break-inside-avoid print:shadow-none bg-[var(--card-fill)] dark:bg-[var(--card-dark-fill)]
 dark:[--card-art:var(--card-dark-art)]
 dark:text-[#FFFDF6]${
         lowInk ? "print:!bg-white print:border-[var(--print-accent)]" : ""
@@ -310,7 +310,7 @@ dark:text-[#FFFDF6]${
       <div
         className={`relative flex items-start font-mono text-xs font-bold tracking-[.13em] ${titleSpacing}`}
       >
-        <span className="max-w-full rounded-full border border-ink px-2 py-0.5 wrap-anywhere uppercase">
+        <span className="max-w-full rounded-full border border-ink border-ink dark:border-white px-2 py-0.5 wrap-anywhere uppercase">
           {card.title}
         </span>
       </div>
@@ -378,7 +378,7 @@ function CardEditor({
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-3xl border-2 border-ink bg-[#FFFDF6] p-6 text-ink shadow-[6px_6px_0_var(--color-ink)] backdrop:bg-[#191521]/45 sm:p-8"
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-3xl border-2 border-ink border-ink dark:border-white bg-[#FFFDF6] p-6 text-ink shadow-[6px_6px_0_var(--color-ink)] backdrop:bg-[#191521]/45 sm:p-8"
     >
       <form onSubmit={submit} className="space-y-5">
         <div className="flex items-center justify-between gap-3">
@@ -409,7 +409,7 @@ function CardEditor({
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Time Traveler"
-            className="min-h-11 w-full rounded-xl border-2 border-ink bg-white px-3 text-base uppercase"
+            className="min-h-11 w-full rounded-xl border-2 border-ink border-ink dark:border-white bg-white px-3 text-base uppercase"
           />
         </div>
         <div>
@@ -424,7 +424,7 @@ function CardEditor({
             onChange={(event) => setText(event.target.value)}
             placeholder="What if…"
             aria-describedby="question-limit"
-            className="min-h-36 w-full resize-y rounded-xl border-2 border-ink bg-white p-3 text-base"
+            className="min-h-36 w-full resize-y rounded-xl border-2 border-ink border-ink dark:border-white bg-white p-3 text-base"
           />
           <p id="question-limit" className="text-right text-sm text-[#584D63]">
             {text.length}/{questionLimit} characters
@@ -447,7 +447,7 @@ function CardEditor({
                 aria-pressed={color === index}
                 onClick={() => setColor(index)}
                 style={{ backgroundColor: option.fill }}
-                className="grid size-11 place-items-center rounded-full border-2 border-ink aria-pressed:ring-2 aria-pressed:ring-ink aria-pressed:ring-offset-2"
+                className="grid size-11 place-items-center rounded-full border-2 border-ink border-ink dark:border-white aria-pressed:ring-2 aria-pressed:ring-ink aria-pressed:ring-offset-2"
               >
                 {color === index && <Icon name="check" size={17} />}
               </button>
@@ -468,7 +468,7 @@ function CardEditor({
                     ? { backgroundColor: colors[color].fill }
                     : undefined
                 }
-                className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-white px-1.5 py-2 text-sm font-bold hover:bg-[#EEE5FF] aria-pressed:shadow-[2px_2px_0_var(--color-ink)]"
+                className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 border-ink border-ink dark:border-white bg-white px-1.5 py-2 text-sm font-bold hover:bg-[#EEE5FF] aria-pressed:shadow-[2px_2px_0_var(--color-ink)]"
               >
                 {option.id === "none" ? (
                   <span aria-hidden="true">—</span>
@@ -604,7 +604,7 @@ export default function App() {
                   HYPERTHETICALS
                 </h2>
               </div>
-              <div className="inline-flex rounded-xl border-2 border-ink bg-[#FFFDF6] p-1 shadow-[3px_3px_0_var(--color-ink)] mt-4">
+              <div className="inline-flex rounded-xl border-2 border-ink border-ink dark:border-white bg-[#FFFDF6] p-1 shadow-[3px_3px_0_var(--color-ink)] mt-4">
                 <button
                   type="button"
                   onClick={enterEditMode}
@@ -648,9 +648,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setEditor("new")}
-                className="group flex aspect-[3/4] w-full min-w-0 flex-col items-center justify-center rounded-[18px] border-2 border-dashed border-[#857493] bg-[#F8F1EC] px-4 py-6 text-center transition hover:border-ink hover:bg-[#EEE5FF] print:hidden"
+                className="group flex aspect-[3/4] w-full min-w-0 flex-col items-center justify-center rounded-[18px] border-2 border-dashed border-[#857493] border-ink dark:border-white bg-[#F8F1EC] px-4 py-6 text-center transition hover:border-ink hover:bg-[#EEE5FF] print:hidden"
               >
-                <span className="mb-4 grid size-14 place-items-center rounded-full border-2 border-ink bg-[#DDF477] shadow-[3px_3px_0_var(--color-ink)] transition group-hover:-translate-y-1">
+                <span className="mb-4 grid size-14 place-items-center rounded-full border-2 border-ink border-ink dark:border-white bg-[#DDF477] shadow-[3px_3px_0_var(--color-ink)] transition group-hover:-translate-y-1">
                   <Icon name="plus" size={26} />
                 </span>
                 <span className="font-display text-[23px] font-medium tracking-tight">
@@ -745,7 +745,7 @@ export default function App() {
           }}
         />
       )}
-      <header className="flex items-end border-b-2 border-ink bg-[#FFFDF6] print:hidden pb-4 pl-16">
+      <header className="flex items-end border-b-2 border-ink border-ink dark:border-white bg-[#FFFDF6] print:hidden pb-4 pl-16">
         <div className="flex items-center gap-4">
           <label className="flex cursor-pointer items-center gap-2 text-sm font-bold">
             <input
@@ -783,7 +783,7 @@ export default function App() {
                 backgroundColor: "var(--card-fill)",
               } as React.CSSProperties
             }
-            className="relative w-full max-w-2xl rounded-2xl border-2 border-ink p-6 shadow-xl sm:p-10 dark:[--card-fill:var(--card-dark-fill)]
+            className="relative w-full max-w-2xl rounded-2xl border-2 border-ink border-ink dark:border-white p-6 shadow-xl sm:p-10 dark:[--card-fill:var(--card-dark-fill)]
 dark:text-[#FFFDF6]"
             onClick={(event) => event.stopPropagation()}
           >
@@ -814,7 +814,7 @@ dark:text-[#FFFDF6]"
               <button
                 onClick={showPreviousCard}
                 disabled={activeCardIndex === 0}
-                className="rounded-lg border-2 border-ink px-5 py-3 font-bold disabled:opacity-30"
+                className="rounded-lg border-2 border-ink border-ink dark:border-white px-5 py-3 font-bold disabled:opacity-30"
               >
                 Previous
               </button>
